@@ -1,10 +1,11 @@
 """The admin's assistant deletes nothing before the admin says yes.
 
-Hermes asks in the chat before a command it takes for dangerous (approvals.mode: smart, with the rule in
-the admin's settings). It does not take every deletion for one, so this makes it ask for the rest: the
-concierge script's purge, Hermes's profile delete, Docker's removals, and a quieter deletion under
-Hermes's home. What Hermes already flags is left to it, so that the admin is asked once. In a scheduled
-job nobody can answer: these are refused.
+WORKAROUND: Hermes asks in the chat before a command it takes for dangerous (approvals.mode: smart, with
+the rule in the admin's settings). Its patterns do not take every deletion for one, so this makes it ask
+for the rest: the concierge script's purge, Hermes's profile delete, Docker's removals, and a quieter
+deletion under Hermes's home. What Hermes already flags is left to it, so that the admin is asked once.
+In a scheduled job nobody can answer: these are refused. Remove when: Hermes's patterns cover Docker's
+removals, `find -delete` and its own profile delete.
 """
 import os
 from pathlib import Path
