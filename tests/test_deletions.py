@@ -49,7 +49,16 @@ class Rule(unittest.TestCase):
             with self.subTest(command):
                 self.assertEqual(self.ask(command)['action'], 'approve')
         self.assertIn('Familia García', self.ask(f'{script} purge "Familia García"')['message'])
-        self.assertEqual(self.ask('*** Delete File: a.md', 'patch')['action'], 'approve')
+        # Every spelling of the header that Hermes's parser takes for a deletion.
+        for patch in ('*** Delete File: a.md', '***Delete File: a.md', '*** Delete  File: a.md', '***\tDelete\tFile:a.md', '*** Delete File: a.md\r',
+                      '*** Begin Patch\n*** Update File: b.md\n@@\n-old\n+new\n***Delete File: a.md\n*** End Patch'):
+            with self.subTest(patch):
+                self.assertEqual(self.ask(patch, 'patch')['action'], 'approve')
+        # Not a header to the parser: it is at the start of a line and in these letters. A move keeps the file.
+        for patch in ('*** Update File: b.md\n@@\n-old\n+*** Delete File: a.md', ' *** Delete File: a.md', '*** delete file: a.md',
+                      '*** Move File: a.md -> b.md', '*** Update File: a.md\n@@\n-old\n+new'):
+            with self.subTest(patch):
+                self.assertIsNone(self.ask(patch, 'patch'))
         # A yes to one is not a yes to another.
         self.assertNotEqual(self.ask(f'{script} purge ana')['rule_key'], self.ask(f'{script} purge ben')['rule_key'])
         # Reading the command's usage deletes nothing.
@@ -59,6 +68,14 @@ class Rule(unittest.TestCase):
                         'echo hello > ~/.hermes/profiles/ana/SOUL.md', 'hermes --version >> ~/.hermes/concierge/maintenance.md'):
             with self.subTest(command):
                 self.assertIsNone(self.ask(command))
+
+    def test_a_yes_to_one_patch_deletion_is_not_a_yes_to_another(self):
+        self.home = f'{self.ROOT_HOME}/profiles/admin'
+        one, other = (self.ask(f'*** Delete File: {name}', 'patch') for name in ('a.md', 'notes/b.md'))
+        self.assertNotEqual(one['rule_key'], other['rule_key'])
+        self.assertIn('a.md', one['message'])
+        both = self.ask('*** Delete File: a.md\n***Delete File: notes/b.md\r', 'patch')
+        self.assertTrue(both['message'].endswith('a.md, notes/b.md'), both)
 
     def test_nothing_is_deleted_in_a_scheduled_job(self):
         self.home, self.cron = f'{self.ROOT_HOME}/profiles/admin', '1'
