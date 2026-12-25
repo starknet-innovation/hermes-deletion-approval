@@ -13,7 +13,8 @@ import re
 
 from hermes_constants import get_hermes_home
 
-PURGE = re.compile(r'concierge\.py["\']?\s+purge\s+(--removed\s+)?("[^"]*"|\'[^\']*\'|\S+)')
+# A name, never an option: `purge --help` only prints the usage.
+PURGE = re.compile(r'concierge\.py["\']?\s+purge\s+(--removed\s+)?("[^"]*"|\'[^\']*\'|[^\s-]\S*)')
 ALWAYS = (
     (re.compile(r'\bhermes\b[^\n;|&]*\bprofile\s+delete\b'), 'Delete an assistant with everything it has'),
     (re.compile(r'\bdocker\b[^\n;|&]*\s(?:rm|remove|rmi|prune)\b|\bdocker\b[^\n;|&]*\bdown\b[^\n;|&]*\s(?:-v|--volumes)\b'),

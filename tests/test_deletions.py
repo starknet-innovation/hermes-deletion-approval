@@ -52,7 +52,9 @@ class Rule(unittest.TestCase):
         self.assertEqual(self.ask('*** Delete File: a.md', 'patch')['action'], 'approve')
         # A yes to one is not a yes to another.
         self.assertNotEqual(self.ask(f'{script} purge ana')['rule_key'], self.ask(f'{script} purge ben')['rule_key'])
-        for command in (f'{script} remove ana', f'{script} list', 'rm /tmp/a.txt', 'docker restart abc', 'docker ps', 'sudo apt remove -y cowsay',
+        # Reading the command's usage deletes nothing.
+        for command in (f'{script} purge --help', f'{script} purge -h', f'{script} purge --removed --help',
+                        f'{script} remove ana', f'{script} list', 'rm /tmp/a.txt', 'docker restart abc', 'docker ps', 'sudo apt remove -y cowsay',
                         'rm ~/.hermes/scratch/a.txt', 'cat ~/.hermes/profiles/ana/SOUL.md', 'docker run --rm alpine true',
                         'echo hello > ~/.hermes/profiles/ana/SOUL.md', 'hermes --version >> ~/.hermes/concierge/maintenance.md'):
             with self.subTest(command):
